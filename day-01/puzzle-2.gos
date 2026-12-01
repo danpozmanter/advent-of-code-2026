@@ -1,0 +1,15 @@
+use std::io
+
+fn get_top_three_sum(lines: Vec<String>) -> i64 {
+    let mut map = {}
+    for line in lines {
+        let num = line.trim().to_i64()
+        map.inc(num)
+    }
+    let mut heap = MinHeap::from(
+        map.iter().map(|(k, v)| (v, k)).collect())
+    (0..3).map(|_| heap.pop().unwrap().1.unwrap()).product()
+}
+
+let lines = io::stdin().read_to_string().split("\n")
+println(get_top_three_sum(lines))
