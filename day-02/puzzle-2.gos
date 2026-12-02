@@ -1,0 +1,33 @@
+use std::io
+
+const CMAP: Map<char, i64> = { 'r': 1, 'o': 2, 'y': 3, 'g': 4, 'b': 5, 'v': 6 }
+
+fn get_next_target(counts: &mut Map<i64, i64>, current: i64) -> Option<i64> {
+    if counts.is_empty() { return None }
+    let mut next = current
+    loop {
+        if counts.contains(next) {
+            if counts.inc(next, -1) == 0 { counts.remove(next) }
+            return Some(next)
+        }
+        next -= 1
+        if next <= 0 { next = 6 }
+    }
+}
+
+fn get_distance(start: char, program: String) -> i64 {
+    let mut total = 0
+    let mut current = CMAP[start]
+    let mut counts: Map<i64, i64> = {}
+    for c in program { counts.inc(CMAP[c]) }
+    while let Some(target) = get_next_target(&mut counts, current) {
+        if target == current { total += 6 }
+        else if target > current { total += target - current }
+        else { total += target + (6 - current) }
+        current = target
+    }
+    total
+}
+
+let line = io::stdin().read_to_string().trim()
+println(get_distance('r', line))
